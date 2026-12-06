@@ -6,6 +6,8 @@ beforeEach(() => {
   vi.useFakeTimers()
   delete window.ym
   delete window.__YM_ID
+  delete window._tmr
+  delete window.__VK_PIXEL_ID
   document.body.innerHTML = ''
   delete document.body.dataset.pageGoal
 })
@@ -45,6 +47,17 @@ describe('track', () => {
     window.ym = ym
     vi.advanceTimersByTime(1000)
     expect(ym).not.toHaveBeenCalled()
+  })
+
+  it('отправляет цель в пиксель VK Рекламы (_tmr), если задан __VK_PIXEL_ID', () => {
+    window.__VK_PIXEL_ID = '3512345'
+    track('form_submit')
+    expect(window._tmr).toEqual([{ id: '3512345', type: 'reachGoal', goal: 'form_submit' }])
+  })
+
+  it('без __VK_PIXEL_ID не трогает _tmr', () => {
+    track('form_submit')
+    expect(window._tmr).toBeUndefined()
   })
 })
 

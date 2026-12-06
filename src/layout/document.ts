@@ -21,6 +21,22 @@ function metrikaNoscript(ymId: string): SafeHtml {
   return html`<noscript><div><img src="https://mc.yandex.ru/watch/${ymId}" style="position:absolute;left:-9999px" alt=""></div></noscript>`
 }
 
+function vkPixelHead(vkPixelId: string): SafeHtml {
+  // Стандартный сниппет пикселя VK Рекламы (Top.Mail.Ru); code.js загружается асинхронно.
+  return html`<script>
+var _tmr=window._tmr||(window._tmr=[]);
+_tmr.push({id:${raw(JSON.stringify(vkPixelId))},type:"pageView",start:(new Date()).getTime()});
+(function(d,w,id){if(d.getElementById(id))return;var ts=d.createElement("script");ts.type="text/javascript";ts.async=true;ts.id=id;
+ts.src="https://top-fwz1.mail.ru/js/code.js";var f=function(){var s=d.getElementsByTagName("script")[0];s.parentNode.insertBefore(ts,s);};
+if(w.opera=="[object Opera]"){d.addEventListener("DOMContentLoaded",f,false);}else{f();}})(document,window,"tmr-code");
+window.__VK_PIXEL_ID=${raw(JSON.stringify(vkPixelId))};
+</script>`
+}
+
+function vkPixelNoscript(vkPixelId: string): SafeHtml {
+  return html`<noscript><div><img src="https://top-fwz1.mail.ru/counter?id=${vkPixelId};js=na" style="position:absolute;left:-9999px" alt=""></div></noscript>`
+}
+
 const DEV_RELOAD = raw(
   `<script>new EventSource('/__dev/reload').addEventListener('reload',()=>location.reload())</script>`,
 )
@@ -59,11 +75,13 @@ ${ctx.assets.css.map((href) => html`<link rel="stylesheet" href="${href}">`)}
 ${ctx.assets.js.map((src) => html`<script type="module" src="${src}"></script>`)}
 ${(meta.jsonLd ?? []).map((data) => html`<script type="application/ld+json">${jsonScript(data)}</script>`)}
 ${config.ymId ? metrikaHead(config.ymId) : null}
+${config.vkPixelId ? vkPixelHead(config.vkPixelId) : null}
 ${config.dev ? DEV_RELOAD : null}
 </head>
 <body${meta.pageGoal ? html` data-page-goal="${meta.pageGoal}"` : null}>
 ${body}
 ${config.ymId ? metrikaNoscript(config.ymId) : null}
+${config.vkPixelId ? vkPixelNoscript(config.vkPixelId) : null}
 </body>
 </html>
 `

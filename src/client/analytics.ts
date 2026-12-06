@@ -1,20 +1,30 @@
-// Цели Яндекс Метрики.
-// Сниппет в <head> сразу создаёт очередь window.ym, поэтому цели до загрузки tag.js не теряются.
+// Цели Яндекс Метрики и пикселя VK Рекламы (Top.Mail.Ru).
+// Сниппеты в <head> сразу создают очереди window.ym и window._tmr, поэтому цели до загрузки скриптов не теряются.
 // Если ym ещё нет (сниппет вставлен позже скрипта), ждём её появления до 10 секунд.
 
 type Ym = (id: number, method: string, ...args: unknown[]) => void
+type TmrEvent = { id: string; type: string; goal?: string }
 
 declare global {
   interface Window {
     ym?: Ym
     __YM_ID?: number
+    _tmr?: TmrEvent[]
+    __VK_PIXEL_ID?: string
   }
 }
 
 const POLL_MS = 200
 const WAIT_LIMIT_MS = 10_000
 
-export function track(goal: string): void {
+function trackVk(goal: string): void {
+  const vkId = window.__VK_PIXEL_ID
+  if (!vkId) return
+  const tmr = (window._tmr = window._tmr || [])
+  tmr.push({ id: vkId, type: 'reachGoal', goal })
+}
+
+function trackYm(goal: string): void {
   const id = window.__YM_ID
   if (!id) return
   if (typeof window.ym === 'function') {
@@ -30,6 +40,11 @@ export function track(goal: string): void {
       clearInterval(timer)
     }
   }, POLL_MS)
+}
+
+export function track(goal: string): void {
+  trackYm(goal)
+  trackVk(goal)
 }
 
 /** Декларативные цели: клик по элементу с data-goal и цель просмотра страницы из body[data-page-goal]. */
