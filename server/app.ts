@@ -115,6 +115,7 @@ export function createApp(opts: AppOptions = {}): Express {
         )
         // YML-фиды (Яндекс Директ) — это XML, а не YAML
         if (urlPath.endsWith('.yml')) res.setHeader('Content-Type', 'application/xml; charset=utf-8')
+        if (urlPath.endsWith('.txt')) res.setHeader('Content-Type', 'text/plain; charset=utf-8')
       },
     }),
   )

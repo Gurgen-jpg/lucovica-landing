@@ -141,7 +141,7 @@ html {
 
   .site-header__nav {
     display: flex;
-    gap: var(--space-6);
+    gap: var(--space-4);
   }
 
   .site-header__phone {

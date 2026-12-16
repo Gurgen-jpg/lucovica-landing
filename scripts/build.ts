@@ -7,6 +7,7 @@ import { absoluteUrl, config } from '../src/config.ts'
 import { SITEMAP_LASTMOD } from '../src/content/sitemap.ts'
 import { document } from '../src/layout/document.ts'
 import type { ImageManifest } from '../src/lib/images.ts'
+import { llmsTxt } from '../src/lib/llms.ts'
 import type { Assets, Page } from '../src/lib/page.ts'
 import { buildImages } from './images.ts'
 
@@ -49,10 +50,13 @@ export async function loadPages(): Promise<Page[]> {
   const files = (await readdir(dir)).filter((f) => f.endsWith('.ts')).sort()
   const pages: Page[] = []
   for (const f of files) {
-    const mod = (await import(pathToFileURL(join(dir, f)).href)) as { page?: Page }
-    if (!mod.page) throw new Error(`${dir}/${f} не экспортирует page`)
-    if (mod.page.devOnly && !config.showcase) continue
-    pages.push(mod.page)
+    const mod = (await import(pathToFileURL(join(dir, f)).href)) as { page?: Page; pages?: readonly Page[] }
+    const list = mod.pages ? [...mod.pages] : mod.page ? [mod.page] : null
+    if (!list) throw new Error(`${dir}/${f} не экспортирует page или pages`)
+    for (const p of list) {
+      if (p.devOnly && !config.showcase) continue
+      pages.push(p)
+    }
   }
   const seen = new Set<string>()
   for (const p of pages) {
@@ -100,6 +104,7 @@ export async function renderPages(assets: Assets, images: ImageManifest): Promis
   await writeFile(join(OUT, 'routes.json'), JSON.stringify(routes, null, 2))
   await writeFile(join(OUT, 'assets.json'), JSON.stringify(assets, null, 2))
   await writeFile(join(OUT, 'sitemap.xml'), sitemapXml(pages))
+  await writeFile(join(OUT, 'llms.txt'), llmsTxt())
   return pages
 }
 

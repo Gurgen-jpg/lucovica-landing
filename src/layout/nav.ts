@@ -5,6 +5,7 @@ export const HEADER_NAV = [
   { label: 'Цены', href: '/#prices' },
   { label: 'Мастера', href: '/#masters' },
   { label: 'Вопросы', href: '/#faq' },
+  { label: 'Статьи', href: '/article' },
 ] as const
 
 export const SERVICE_PAGES = [
@@ -14,4 +15,5 @@ export const SERVICE_PAGES = [
   { label: 'Комплексы', href: '/complex' },
   { label: 'Подарочный сертификат', href: '/cert' },
   { label: 'Акция: подмышки в подарок', href: '/promo' },
+  { label: 'Вопросы и статьи', href: '/article' },
 ] as const

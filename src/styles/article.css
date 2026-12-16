@@ -1,0 +1,365 @@
+/* Раздел статей (/article и /article/{id}) в дизайн-системе Plaster & Onyx. */
+
+/* ── Индекс статей (/article) ───────────────────────────── */
+
+.art-index-hero {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding-block: var(--space-7) var(--space-6);
+}
+
+.art-index-hero__title {
+  max-width: 18ch;
+}
+
+.art-index-hero .ds-lead {
+  max-width: 62ch;
+}
+
+.art-index-list {
+  padding-bottom: var(--space-8);
+}
+
+.art-group-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3) var(--space-6);
+  margin-bottom: var(--space-6);
+}
+
+.art-group-head__service {
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-decoration: none;
+  border-bottom: var(--line) solid var(--lv-text);
+  padding-bottom: 2px;
+  white-space: nowrap;
+}
+
+.art-group-head__service:hover {
+  border-bottom-color: transparent;
+}
+
+/* ── Сетка карточек статей ──────────────────────────────── */
+
+.art-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+}
+
+@media (min-width: 768px) {
+  .art-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-5);
+  }
+}
+
+.art-card {
+  display: flex;
+}
+
+.art-card__link {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  width: 100%;
+  padding: var(--space-5);
+  border: var(--line) solid var(--lv-line);
+  background: var(--lv-bg);
+  text-decoration: none;
+  transition: border-color var(--dur-hover) var(--ease-silk), background-color var(--dur-hover) var(--ease-silk);
+}
+
+.art-card__link:hover,
+.art-card__link:focus-visible {
+  border-color: var(--lv-text);
+  background: var(--lv-surface);
+}
+
+.art-card__meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  font-size: 11px;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--lv-text-2);
+}
+
+.art-card__num {
+  font-variant-numeric: tabular-nums;
+}
+
+.art-card__title {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 24px;
+  line-height: 1.2;
+  color: var(--lv-text);
+  text-wrap: balance;
+}
+
+.art-card__excerpt {
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--lv-text-2);
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.art-card__more {
+  margin-top: auto;
+  padding-top: var(--space-2);
+  font-size: 11px;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--lv-text);
+}
+
+/* ── Отдельная статья (/article/{id}) ───────────────────── */
+
+.art-page {
+  padding-block: var(--space-7) var(--space-8);
+}
+
+.art-head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  max-width: 780px;
+}
+
+.art-head__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3) var(--space-5);
+}
+
+.art-head__badge {
+  text-decoration: none;
+}
+
+.art-head__title {
+  line-height: 1.08;
+}
+
+.art-summary {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-5);
+  background: var(--lv-surface);
+  border-left: 2px solid var(--lv-text);
+}
+
+.art-summary .ds-lead {
+  color: var(--lv-text);
+}
+
+.art-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-7);
+  max-width: 720px;
+  margin-top: var(--space-7);
+}
+
+.art-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.art-section__title {
+  padding-top: var(--space-2);
+}
+
+.art-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding-left: var(--space-5);
+  max-width: 64ch;
+}
+
+.art-list li {
+  line-height: 1.65;
+}
+
+.art-note {
+  padding: var(--space-4) var(--space-5);
+  border: var(--line) solid var(--lv-line);
+  background: var(--lv-surface);
+  max-width: 64ch;
+}
+
+/* ── Блок экспертного авторства ─────────────────────────── */
+
+.art-author {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  margin-top: var(--space-7);
+  padding: var(--space-5);
+  border: var(--line) solid var(--lv-line);
+  background: var(--lv-surface);
+  max-width: 780px;
+}
+
+.art-author__photo {
+  width: 72px;
+  flex: 0 0 72px;
+}
+
+.art-author__info {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.art-author__name {
+  font-family: var(--font-display);
+  font-size: 24px;
+  line-height: 1.15;
+  color: var(--lv-text);
+}
+
+.art-author__exp {
+  font-family: var(--font-text);
+  font-size: 13px;
+  color: var(--lv-text-2);
+}
+
+.art-author__link {
+  align-self: flex-start;
+  margin-top: var(--space-1);
+  font-size: 11px;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  text-decoration: none;
+  border-bottom: var(--line) solid var(--lv-text);
+  padding-bottom: 2px;
+}
+
+.art-author__link:hover {
+  border-bottom-color: transparent;
+}
+
+@media (min-width: 640px) {
+  .art-author {
+    flex-direction: row;
+    align-items: flex-start;
+    gap: var(--space-5);
+  }
+}
+
+/* ── CTA-блок внутри статьи и на индексе ────────────────── */
+
+.art-cta {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  margin-top: var(--space-8);
+  padding: var(--space-6) var(--space-5);
+  border-top: 2px solid var(--lv-accent);
+  max-width: 780px;
+}
+
+.art-cta__text {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.art-cta__actions,
+.art-cta-banner__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.art-cta-banner {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+.art-cta-banner__text {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  max-width: 60ch;
+}
+
+@media (min-width: 768px) {
+  .art-cta {
+    padding: var(--space-7);
+  }
+
+  .art-cta-banner {
+    flex-direction: row;
+    align-items: flex-end;
+    justify-content: space-between;
+  }
+
+  .art-cta-banner__actions {
+    flex-shrink: 0;
+  }
+}
+
+/* ── Похожие вопросы ────────────────────────────────────── */
+
+.art-related {
+  padding-block: var(--space-7) var(--space-9);
+  border-top: var(--line) solid var(--lv-line);
+}
+
+.art-related__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3) var(--space-5);
+  margin-bottom: var(--space-6);
+}
+
+.art-related__all {
+  font-size: 11px;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  text-decoration: none;
+  border-bottom: var(--line) solid var(--lv-text);
+  padding-bottom: 2px;
+}
+
+.art-related__all:hover {
+  border-bottom-color: transparent;
+}
+
+/* ── Ссылка на раздел статей в блоке FAQ ────────────────── */
+
+.home-faq__more {
+  margin-top: var(--space-6);
+}
+
+.home-faq__more a {
+  font-size: 13px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  text-decoration: none;
+  border-bottom: var(--line) solid var(--lv-text);
+  padding-bottom: 3px;
+}
+
+.home-faq__more a:hover {
+  border-bottom-color: transparent;
+}

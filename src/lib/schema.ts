@@ -121,3 +121,47 @@ export function breadcrumbs(items: readonly { name: string; path: string }[]): o
     })),
   }
 }
+
+export interface ArticleAuthor {
+  name: string
+  jobTitle: string
+  description?: string
+}
+
+export function article(opts: {
+  headline: string
+  description: string
+  path: string
+  section: string
+  datePublished: string
+  dateModified?: string
+  author?: ArticleAuthor
+}): object {
+  const url = absoluteUrl(opts.path)
+  const author = opts.author
+    ? {
+        '@type': 'Person',
+        name: opts.author.name,
+        jobTitle: opts.author.jobTitle,
+        ...(opts.author.description ? { description: opts.author.description } : {}),
+        url: absoluteUrl('/#masters'),
+        worksFor: { '@id': BUSINESS_ID() },
+      }
+    : { '@id': BUSINESS_ID() }
+
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: opts.headline,
+    description: opts.description,
+    articleSection: opts.section,
+    inLanguage: 'ru-RU',
+    url,
+    mainEntityOfPage: { '@type': 'WebPage', '@id': url },
+    image: absoluteUrl('/og-image.jpg'),
+    datePublished: opts.datePublished,
+    dateModified: opts.dateModified ?? opts.datePublished,
+    author,
+    publisher: { '@id': BUSINESS_ID() },
+  }
+}
