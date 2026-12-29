@@ -10,7 +10,7 @@ import {
   type Article,
 } from '../content/articles/index.ts'
 import { MASTERS } from '../content/masters.ts'
-import { minPrice } from '../content/services.ts'
+import { electroMinSessionMinutes, minPrice } from '../content/services.ts'
 import { links, site } from '../content/site.ts'
 import { badge } from '../ds/primitives/badge/badge.ts'
 import { photo } from '../ds/primitives/photo/photo.ts'
@@ -24,7 +24,7 @@ import { yearsLabel } from '../sections/home/masters.ts'
 import { bookingButton } from './booking.ts'
 import { sitePage } from './site.ts'
 
-function articleCard(item: Article, index?: number): SafeHtml {
+export function articleCard(item: Article, index?: number): SafeHtml {
   const cat = ARTICLE_CATEGORIES[item.category]
   const num = index !== undefined ? String(index + 1).padStart(2, '0') : null
   return html`<li class="art-card">
@@ -42,8 +42,7 @@ ${num ? html`<span class="art-card__num" aria-hidden="true">${num}</span>` : htm
 
 export function articlesIndexPage(): Page {
   const title = 'Вопросы и статьи об эпиляции — LUCOVICA'
-  const description =
-    '60 подробных ответов мастеров студии LUCOVICA на популярные вопросы о лазерной эпиляции, шугаринге и электроэпиляции: подготовка, уход, противопоказания и курс.'
+  const description = `${ARTICLES.length} подробных ответов мастеров студии LUCOVICA на популярные вопросы о лазерной эпиляции, шугаринге и электроэпиляции: подготовка, уход, противопоказания и курс.`
 
   return {
     path: '/article',
@@ -100,7 +99,7 @@ ${tabs({
 </div>
 <div class="art-cta-banner__actions">
 ${bookingButton({ label: 'Записаться онлайн', variant: 'inverse', goal: 'article_index_cta_click' })}
-<a class="ds-button" data-variant="champagne" data-size="3" href="${links.telegram}" target="_blank" rel="noopener noreferrer" data-goal="click_telegram">Написать в Telegram</a>
+<a class="ds-button" data-variant="champagne" data-size="3" href="${links.telegram}" target="_blank" rel="noopener noreferrer" data-goal="article_telegram_click">Написать в Telegram</a>
 </div>
 </div>
 </section>`),
@@ -112,11 +111,26 @@ export function articleDetailPage(item: Article): Page {
   const path = articlePath(item.id)
   const title = `${item.title} — LUCOVICA`
   const fromPrice = formatPrice(minPrice(cat.priceGroup))
+  const priceLine =
+    item.category === 'electro'
+      ? `Тестовый или короткий сеанс от ${fromPrice} ₽ (${electroMinSessionMinutes()}, далее 40–45 ₽/мин)`
+      : `Процедуры от ${fromPrice} ₽`
   const author = MASTERS.find((m) => m.name === cat.authorName) ?? MASTERS[0]!
   const authorExp = yearsLabel(author.years)
   const related = item.relatedIds
     .map((id) => ARTICLES_BY_ID.get(id))
     .filter((a): a is Article => a !== undefined)
+
+  const inlineCta = html`<aside class="art-inline-cta" aria-label="Запись в студию ${site.name}">
+<div class="art-inline-cta__text">
+<p class="ds-overline">${cat.label} в Ростове-на-Дону · ${site.name}</p>
+<p class="ds-body">${priceLine} · ${site.address.short} · бесплатная консультация перед первым визитом.</p>
+</div>
+<div class="art-inline-cta__actions">
+${bookingButton({ label: 'Записаться', service: cat.bookingService, goal: 'article_inline_cta_click', size: 2 })}
+<a class="ds-button" data-variant="outline" data-size="2" href="${links.telegram}" target="_blank" rel="noopener noreferrer" data-goal="article_telegram_click">Спросить в Telegram</a>
+</div>
+</aside>`
 
   return {
     path,
@@ -168,12 +182,12 @@ export function articleDetailPage(item: Article): Page {
 </header>
 <div class="art-body">
 ${item.sections.map(
-  (s) => html`<section class="art-section">
+  (s, idx) => html`<section class="art-section">
 <h2 class="ds-h3 art-section__title">${s.heading}</h2>
 ${s.paragraphs.map((p) => html`<p class="ds-body">${p}</p>`)}
 ${s.list?.length ? html`<ul class="art-list">${s.list.map((li) => html`<li>${li}</li>`)}</ul>` : null}
 ${s.note ? html`<p class="art-note ds-small">${s.note}</p>` : null}
-</section>`,
+</section>${idx === 0 && item.sections.length >= 2 ? inlineCta : null}`,
 )}
 </div>
 <aside class="art-author" aria-label="Автор и экспертная проверка">
@@ -187,14 +201,15 @@ ${images[author.photo] ? html`<div class="art-author__photo">${photo(images, { n
 </aside>
 <aside class="art-cta ds-inverse" aria-labelledby="art-cta-title">
 <div class="art-cta__text">
-<p class="ds-overline">${cat.label} в ${site.name}</p>
+<p class="ds-overline">${cat.label} в Ростове-на-Дону · ${site.name}</p>
 <h2 class="ds-h2" id="art-cta-title">${titleWithAccent('Подберём метод и параметры на консультации', 'на консультации')}</h2>
-<p class="ds-small">Процедуры от ${fromPrice} ₽ · бесплатная консультация перед первым визитом · ${site.address.short}, ${site.hours.label.toLowerCase()}.</p>
+<p class="ds-small">${priceLine} · бесплатная консультация · ${site.address.city}, ${site.address.short}, ${site.hours.label.toLowerCase()}.</p>
 </div>
 <div class="art-cta__actions">
-${bookingButton({ label: 'Записаться онлайн', service: cat.bookingService, goal: `${cat.goalPrefix}_cta_click`, variant: 'inverse' })}
-<a class="ds-button" data-variant="champagne" data-size="3" href="${cat.serviceHref}">Подробнее об услуге</a>
+${bookingButton({ label: 'Записаться онлайн', service: cat.bookingService, goal: 'article_cta_click', variant: 'inverse' })}
+<a class="ds-button" data-variant="champagne" data-size="3" href="${links.telegram}" target="_blank" rel="noopener noreferrer" data-goal="article_telegram_click">Написать в Telegram</a>
 </div>
+<a class="art-cta__service" href="${cat.serviceHref}">Подробнее об услуге: ${cat.serviceName} →</a>
 </aside>
 </article>
 ${related.length

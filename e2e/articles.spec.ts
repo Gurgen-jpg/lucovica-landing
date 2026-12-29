@@ -38,7 +38,7 @@ test.describe('раздел статей /article и /article/{id}', () => {
 
     await page.getByRole('tab', { name: /Электро/ }).click()
     await expect(page.locator('#articles-panel-electro')).toBeVisible()
-    await expect(page.locator('#articles-panel-electro .art-card')).toHaveCount(20)
+    await expect(page.locator('#articles-panel-electro .art-card')).toHaveCount(30)
 
     const { violations } = await new AxeBuilder({ page }).analyze()
     expect(violations.map((v) => `${v.id}: ${v.help} — ${v.nodes.map((n) => n.target).join(', ')}`)).toEqual([])
@@ -50,11 +50,11 @@ test.describe('раздел статей /article и /article/{id}', () => {
     }
   })
 
-  test('без JS на /article видны все 60 карточек', async ({ browser }) => {
+  test('без JS на /article видны все 70 карточек', async ({ browser }) => {
     const ctx = await browser.newContext({ javaScriptEnabled: false })
     const page = await ctx.newPage()
     await page.goto('/article')
-    await expect(page.locator('.art-card:visible')).toHaveCount(60)
+    await expect(page.locator('.art-card:visible')).toHaveCount(70)
     await ctx.close()
   })
 
@@ -75,8 +75,16 @@ test.describe('раздел статей /article и /article/{id}', () => {
       await expect(authorBox).toContainText(s.author)
       await expect(authorBox.locator('img')).toBeVisible()
 
+      const inlineCta = page.locator('.art-inline-cta')
+      await expect(inlineCta).toContainText('Ростове-на-Дону')
+      await expect(inlineCta.locator('[data-booking]')).toHaveAttribute('data-goal', 'article_inline_cta_click')
+      await expect(inlineCta.locator('[data-goal="article_telegram_click"]')).toBeVisible()
+
       const cta = page.locator('.art-cta')
+      await expect(cta).toContainText('Ростов-на-Дону')
       await expect(cta.locator('[data-booking]')).toHaveAttribute('data-service', s.service)
+      await expect(cta.locator('[data-booking]')).toHaveAttribute('data-goal', 'article_cta_click')
+      await expect(cta.locator('[data-goal="article_telegram_click"]')).toBeVisible()
       await expect(cta.locator(`a[href="${s.serviceHref}"]`)).toBeVisible()
       await expect(page.locator('.art-related .art-card')).toHaveCount(4)
 
@@ -98,6 +106,14 @@ test.describe('раздел статей /article и /article/{id}', () => {
     expect(body).toContain('# LUCOVICA')
     expect(body).toContain('https://lucovica.ru/article/laser-skolko-procedur')
     expect(body).toContain('https://lucovica.ru/article/electro-metody-i-igly')
+  })
+
+  test('страница /electro-epil ссылается на 6 популярных статей раздела', async ({ page }) => {
+    await page.goto('/electro-epil')
+    const block = page.locator('.art-related')
+    await expect(block.locator('.art-card')).toHaveCount(6)
+    await expect(block.locator('a[href="/article/electro-pochemu-rastut-volosy"]')).toBeVisible()
+    await expect(block.locator('a[href="/article#electro"]')).toBeVisible()
   })
 
   test('нет горизонтальной прокрутки на 360px на /article и статье', async ({ page }) => {

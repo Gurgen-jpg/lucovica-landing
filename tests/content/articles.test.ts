@@ -6,12 +6,12 @@ import { createApp } from '../../server/app.ts'
 import { ARTICLES, ARTICLES_BY_CATEGORY, ARTICLES_BY_ID, articlePath } from '../../src/content/articles/index.ts'
 import { pages as articlePages } from '../../src/pages/articles.ts'
 
-describe('статьи об эпиляции (20 × 3)', () => {
-  it('содержит ровно 60 статей: по 20 для лазера, шугаринга и электроэпиляции', () => {
-    expect(ARTICLES).toHaveLength(60)
+describe('статьи об эпиляции (20 + 20 + 30)', () => {
+  it('содержит 70 статей: 20 лазер, 20 шугаринг и 30 электроэпиляция', () => {
+    expect(ARTICLES).toHaveLength(70)
     expect(ARTICLES_BY_CATEGORY.laser).toHaveLength(20)
     expect(ARTICLES_BY_CATEGORY.sugaring).toHaveLength(20)
-    expect(ARTICLES_BY_CATEGORY.electro).toHaveLength(20)
+    expect(ARTICLES_BY_CATEGORY.electro).toHaveLength(30)
   })
 
   it('все id уникальны, в формате латинских слагов и без коллизий путей', () => {
@@ -42,8 +42,8 @@ describe('статьи об эпиляции (20 × 3)', () => {
     }
   })
 
-  it('модуль src/pages/articles.ts генерирует индекс /article и все 60 маршрутов /article/{id}', async () => {
-    expect(articlePages).toHaveLength(61)
+  it('модуль src/pages/articles.ts генерирует индекс /article и все 70 маршрутов /article/{id}', async () => {
+    expect(articlePages).toHaveLength(71)
     expect(articlePages[0]?.path).toBe('/article')
     expect(articlePages[0]?.sitemap?.priority).toBe(0.8)
 
@@ -60,6 +60,12 @@ describe('статьи об эпиляции (20 × 3)', () => {
     expect(htmlOut).toContain('<h1')
     expect(htmlOut).toContain('Короткий ответ')
     expect(htmlOut).toContain('Похожие')
+    expect(htmlOut).toContain('art-inline-cta')
+    expect(htmlOut).toContain('Ростове-на-Дону')
+    expect(htmlOut).toContain('data-goal="article_inline_cta_click"')
+    expect(htmlOut).toContain('data-goal="article_cta_click"')
+    expect(htmlOut).toContain('data-goal="article_telegram_click"')
+    expect(articlePages[0]?.meta.description).toContain(`${ARTICLES.length} подробных ответов`)
     const types = (sample.meta.jsonLd ?? []).map((d) => (d as { '@type'?: string })['@type'])
     expect(types).toEqual(['BeautySalon', 'Article', 'BreadcrumbList', 'FAQPage'])
     const artLd = (sample.meta.jsonLd ?? [])[1] as { author?: { '@type'?: string; name?: string } }
@@ -67,7 +73,7 @@ describe('статьи об эпиляции (20 × 3)', () => {
     expect(artLd.author?.name).toBe('Татьяна')
   })
 
-  it('собранный dist/ отдаёт /article, все 60 /article/{id}, /llms.txt, 404 на неизвестный id и sitemap.xml', async () => {
+  it('собранный dist/ отдаёт /article, все 70 /article/{id}, /llms.txt, 404 на неизвестный id и sitemap.xml', async () => {
     if (!existsSync('dist/routes.json')) return
     const app = createApp({ distDir: 'dist' })
 
@@ -92,6 +98,7 @@ describe('статьи об эпиляции (20 × 3)', () => {
     expect(sitemap.status).toBe(200)
     expect(sitemap.text).toContain('https://lucovica.ru/article</loc>')
     expect(sitemap.text).toContain('https://lucovica.ru/article/electro-metody-i-igly</loc>')
+    expect(sitemap.text).toContain('https://lucovica.ru/article/electro-kak-vybrat-mastera-i-testovy-seans</loc>')
 
     const llms = await request(app).get('/llms.txt')
     expect(llms.status).toBe(200)

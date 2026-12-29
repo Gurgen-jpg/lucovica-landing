@@ -202,6 +202,30 @@
   max-width: 64ch;
 }
 
+/* ── Промежуточная локальная плашка записи внутри статьи ── */
+
+.art-inline-cta {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: var(--space-5);
+  border: var(--line) solid var(--lv-line);
+  border-left: 2px solid var(--lv-text);
+  background: var(--lv-surface);
+}
+
+.art-inline-cta__text {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.art-inline-cta__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
 /* ── Блок экспертного авторства ─────────────────────────── */
 
 .art-author {
@@ -285,6 +309,24 @@
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-3);
+}
+
+.art-cta__service {
+  align-self: flex-start;
+  font-size: 11px;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  text-decoration: none;
+  color: var(--lv-on-inverse);
+  border-bottom: var(--line) solid var(--lv-line-inverse);
+  padding-bottom: 3px;
+  transition: border-color var(--dur-hover) var(--ease-silk), color var(--dur-hover) var(--ease-silk);
+}
+
+.art-cta__service:hover,
+.art-cta__service:focus-visible {
+  color: var(--lv-accent);
+  border-bottom-color: var(--lv-accent);
 }
 
 .art-cta-banner {

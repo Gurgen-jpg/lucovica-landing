@@ -156,6 +156,19 @@ export const electroEpilPage: ServicePageDef = {
     options: { note: `Сеанс от ${formatPrice(ELECTRO_MIN_SESSION)} ₽ покрывает ${electroMinSessionMinutes()}. Дальше стоимость считается по минутам.` },
   },
   faq: FAQ,
+  relatedArticles: {
+    category: 'electro',
+    title: 'Популярные статьи об электроэпиляции',
+    accent: 'об электроэпиляции',
+    ids: [
+      'electro-pochemu-rastut-volosy',
+      'electro-stoimost-kursa-bikini-i-podmyshki',
+      'electro-kak-vybrat-mastera-i-testovy-seans',
+      'electro-chem-mazat-posle',
+      'electro-anesteziya-krem-ili-ukoly',
+      'electro-posle-lazera',
+    ],
+  },
   cta: {
     overline: 'Записаться на электроэпиляцию',
     title: 'Удалить волосы перманентно',
