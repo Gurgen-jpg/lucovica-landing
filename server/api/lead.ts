@@ -9,6 +9,7 @@ import { formatLead, type Lead } from '../lib/notify/format-lead.ts'
 import { delivered, notify as defaultNotify, type Notify } from '../lib/notify/index.ts'
 import { createRateLimiter, type RateLimiter } from '../lib/rate-limit.ts'
 import { withTimeout } from '../lib/timeout.ts'
+import type { SendToCrm } from '../lib/crm.ts'
 
 export const LEAD_ERRORS = {
   invalid: 'Укажите имя и телефон.',
@@ -24,6 +25,8 @@ export interface LeadRouterDeps {
   rateLimiter?: RateLimiter
   /** Каталог сборки — для CSS страницы результата (dist/assets.json) */
   distDir?: string
+  /** Копия заявки в CRM; не задано — только уведомления */
+  sendToCrm?: SendToCrm
 }
 
 const str = (v: unknown, max: number): string => (typeof v === 'string' ? v.trim().slice(0, max) : '')
@@ -112,6 +115,9 @@ export function leadRouter(deps: LeadRouterDeps = {}): Router {
     const lead = parseLead(body)
     if (!lead.name || !hasFullPhone(lead.phone)) return reply(422, false, LEAD_ERRORS.invalid)
     lead.phone = formatPhone(normalizePhone(lead.phone))
+
+    // В CRM — параллельно и без ожидания: недоступность CRM не меняет ответ клиенту
+    if (deps.sendToCrm) void deps.sendToCrm({ ...lead, holdToken: opt(body.holdToken, 100) }).catch(() => {})
 
     try {
       const result = await withTimeout(notify(formatLead(lead)), LEAD_RESPONSE_TIMEOUT_MS, 'notify')

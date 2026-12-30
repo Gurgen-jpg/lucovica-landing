@@ -95,6 +95,7 @@ function payload(p: Parts): Record<string, string> {
   const detail = p.form.dataset.detail ?? ''
   const service = get('service')
   const contactMethod = get('contact_method') || 'Звонок'
+  const customPromo = p.form.dataset.customPromo ?? ''
   return {
     name: get('name'),
     phone: formatPhone(normalizePhone(get('phone'))),
@@ -102,7 +103,7 @@ function payload(p: Parts): Record<string, string> {
     time: cert ? CERTIFICATE : get('time'),
     contact_method: contactMethod,
     messenger: contactMethod === 'Звонок' ? '' : get('messenger'),
-    promo: !cert && p.promo?.checked ? p.promo.value : '',
+    promo: customPromo || (!cert && p.promo?.checked ? p.promo.value : ''),
     _hp: get('_hp'),
     ...readUtm(),
   }
@@ -135,6 +136,9 @@ function prepare(p: Parts, trigger: HTMLElement): void {
   clearFieldError(p.name)
   clearFieldError(p.phone)
   p.form.querySelectorAll<HTMLInputElement>('[name="time"]').forEach((r) => (r.checked = false))
+  if (trigger.dataset.prefillName && !p.name.value.trim()) p.name.value = trigger.dataset.prefillName
+  if (trigger.dataset.prefillPhone && !isValidPhone(p.phone.value)) p.phone.value = trigger.dataset.prefillPhone
+  p.form.dataset.customPromo = trigger.dataset.promoText ?? ''
   p.service.value = trigger.dataset.service ?? ''
   if (p.promo) p.promo.checked = trigger.dataset.promo !== undefined
   setDetail(p, trigger.dataset.detail ?? '')

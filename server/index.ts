@@ -1,5 +1,7 @@
 import { leadRouter } from './api/lead.ts'
+import { crmFromEnv, crmSender } from './lib/crm.ts'
 import { welcomeRouter } from './api/welcome.ts'
+import { wheelRouter } from './api/wheel.ts'
 import { createApp } from './app.ts'
 import type { Notify } from './lib/notify/index.ts'
 
@@ -12,13 +14,15 @@ const dryRunNotify: Notify = async (msg) => {
 }
 
 const dryRun = process.env.NOTIFY_DRY_RUN === '1'
+const sendToCrm = crmSender(crmFromEnv())
 
 const app = createApp({
   // Стенд (технический домен) не должен попасть в поиск дублем lucovica.ru
   noindex: process.env.NOINDEX === '1',
   api: [
-    leadRouter({ distDir: 'dist', notify: dryRun ? dryRunNotify : undefined }),
+    leadRouter({ distDir: 'dist', notify: dryRun ? dryRunNotify : undefined, sendToCrm }),
     welcomeRouter({ distDir: 'dist', notify: dryRun ? dryRunNotify : undefined }),
+    wheelRouter({ distDir: 'dist', notify: dryRun ? dryRunNotify : undefined, sendToCrm }),
   ],
 })
 

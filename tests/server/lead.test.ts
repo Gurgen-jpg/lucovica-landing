@@ -141,3 +141,33 @@ describe('parseLead', () => {
     expect(lead.promo).toBeUndefined()
   })
 })
+
+describe('копия заявки в CRM', () => {
+  function appWith(sendToCrm: (l: unknown) => Promise<boolean>) {
+    return createApp({ distDir: dist, api: [leadRouter({ notify, distDir: dist, sendToCrm, rateLimiter: createRateLimiter({ limit: 100, windowMs: 60_000, cleanupMs: 0 }) })] })
+  }
+
+  it('заявка уходит в CRM с нормализованным телефоном и UTM', async () => {
+    const send = vi.fn(async () => true)
+    const res = await request(appWith(send)).post('/api/lead').send({ ...valid, utm_source: 'yandex', holdToken: 'hold_x' })
+    expect(res.status).toBe(200)
+    expect(send).toHaveBeenCalledWith(expect.objectContaining({ name: 'Анна', phone: '+7 (977) 016-97-75', utm_source: 'yandex', holdToken: 'hold_x' }))
+  })
+
+  it('CRM упала — клиент всё равно получает 200, персонал — уведомление', async () => {
+    const res = await request(appWith(async () => Promise.reject(new Error('ECONNREFUSED')))).post('/api/lead').send(valid)
+    expect(res.status).toBe(200)
+    expect(notify).toHaveBeenCalledTimes(1)
+  })
+
+  it('crmSender: таймаут и ошибки не бросают исключение', async () => {
+    const { crmSender } = await import('../../server/lib/crm.ts')
+    const slow = crmSender({ url: 'http://crm.test', token: 't', timeoutMs: 10, fetch: (async (_u: string, init: RequestInit) => new Promise((_, rej) => init.signal!.addEventListener('abort', () => rej(new Error('aborted'))))) as never })
+    await expect(slow({ ...parseLead(valid) })).resolves.toBe(false)
+    const calls: unknown[] = []
+    const ok = crmSender({ url: 'http://crm.test', token: 'secret', fetch: (async (u: string, init: RequestInit) => (calls.push([u, init.headers]), new Response('{}', { status: 201 }))) as never })
+    await expect(ok({ ...parseLead(valid) })).resolves.toBe(true)
+    expect(calls[0]).toEqual(['http://crm.test/api/public/leads', { 'Content-Type': 'application/json', Authorization: 'Bearer secret' }])
+    expect(await crmSender(null)(parseLead(valid))).toBe(false)
+  })
+})

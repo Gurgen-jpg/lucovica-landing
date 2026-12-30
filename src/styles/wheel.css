@@ -1,0 +1,907 @@
+/* Колесо фортуны (/wheel) — эстетика LUCOVICA «Plaster & Onyx». */
+
+.wheel-eyebrow {
+  font-size: 11px;
+  font-weight: 400;
+  line-height: 1.4;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: var(--lv-text-3);
+}
+
+.wheel-stage .wheel-eyebrow,
+.wheel-result__badge {
+  color: var(--lv-accent);
+}
+
+/* ── Верхний двухколоночный экран ───────────────────────── */
+
+.wheel-hero {
+  display: grid;
+  grid-template-columns: 1fr;
+  border-bottom: var(--line) solid var(--lv-line);
+}
+
+.wheel-stage {
+  background: var(--lv-inverse);
+  color: var(--lv-on-inverse);
+  padding: var(--space-6) var(--space-5) var(--space-7);
+}
+
+.wheel-stage__inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-5);
+  width: 100%;
+  max-width: 500px;
+  margin: 0 auto;
+  text-align: center;
+}
+
+/* ── Тёмная форма в стиле колеса (категории + номер + имя) ── */
+
+.wheel-stage-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  width: 100%;
+  text-align: left;
+}
+
+.wheel-stage-cats {
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.wheel-stage-cats__legend {
+  width: 100%;
+  padding: 0;
+  margin-bottom: var(--space-2);
+  font-size: 11px;
+  font-weight: 400;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--lv-on-inverse-2);
+  text-align: center;
+}
+
+.wheel-stage-cats__grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+
+.wheel-stage-cat {
+  position: relative;
+  display: block;
+  cursor: pointer;
+}
+
+.wheel-stage-cat__input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.wheel-stage-cat__box {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 var(--space-3);
+  border: var(--line) solid var(--lv-line-inverse);
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--lv-on-inverse);
+  font-size: 12px;
+  font-weight: 400;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  transition:
+    background-color var(--dur-hover) var(--ease-silk),
+    color var(--dur-hover) var(--ease-silk),
+    border-color var(--dur-hover) var(--ease-silk);
+}
+
+.wheel-stage-cat:hover .wheel-stage-cat__box {
+  border-color: var(--lv-accent);
+  background: var(--lv-graphite);
+}
+
+.wheel-stage-cat__input:checked + .wheel-stage-cat__box {
+  border-color: var(--lv-accent);
+  background: var(--lv-accent);
+  color: var(--lv-onyx);
+  font-weight: 500;
+}
+
+.wheel-stage-cat__input:focus-visible + .wheel-stage-cat__box {
+  outline: var(--line) solid var(--lv-on-inverse);
+  outline-offset: 3px;
+}
+
+.wheel-stage-cat__input:disabled {
+  cursor: not-allowed;
+}
+
+.wheel-stage-cat__input:disabled + .wheel-stage-cat__box {
+  opacity: 0.55;
+}
+
+.wheel-stage-cats__note {
+  margin-top: var(--space-2);
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--lv-on-inverse-2);
+  text-align: center;
+}
+
+.wheel-stage-inputs {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-3);
+}
+
+@media (min-width: 480px) {
+  .wheel-stage-inputs {
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-4);
+  }
+}
+
+.wheel-stage-form .ds-field {
+  gap: var(--space-1);
+}
+
+.wheel-stage-form .ds-field__label {
+  font-size: 10px;
+  letter-spacing: 0.24em;
+  color: var(--lv-on-inverse-2);
+}
+
+.wheel-stage-form .ds-field__input {
+  height: 44px;
+  padding: 0 var(--space-3);
+  border: var(--line) solid var(--lv-line-inverse);
+  background: var(--lv-graphite);
+  color: var(--lv-on-inverse);
+  font-size: 15px;
+}
+
+.wheel-stage-form .ds-field__input::placeholder {
+  color: var(--gray-8);
+}
+
+.wheel-stage-form .ds-field__input:hover {
+  border-color: var(--lv-on-inverse-2);
+}
+
+.wheel-stage-form .ds-field__input:focus,
+.wheel-stage-form .ds-field__input:focus-visible {
+  border-color: var(--lv-accent);
+  box-shadow: 0 0 0 1px var(--lv-accent);
+}
+
+.wheel-stage-form .ds-field__input[aria-invalid='true'] {
+  border-color: var(--lv-accent);
+  box-shadow: 0 0 0 1px var(--lv-accent);
+}
+
+.wheel-stage-form .ds-field__error {
+  color: var(--lv-accent);
+  font-size: 12px;
+}
+
+.wheel-stage-consent {
+  display: flex;
+  justify-content: center;
+}
+
+.wheel-stage-consent .ds-choice {
+  min-height: 36px;
+  font-size: 13px;
+  color: var(--lv-on-inverse-2);
+}
+
+.wheel-stage-consent .ds-choice__input {
+  margin-top: 9px;
+}
+
+.wheel-stage-consent a {
+  color: var(--lv-accent);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.wheel-stage-consent a:hover {
+  color: var(--lv-on-inverse);
+}
+
+.wheel-stage-error {
+  padding: var(--space-3) var(--space-4);
+  border-left: 2px solid var(--lv-accent);
+  background: var(--lv-graphite);
+  font-size: 13px;
+  color: var(--lv-on-inverse);
+}
+
+.wheel-stage__caption {
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  color: var(--lv-on-inverse-2);
+}
+
+.wheel-noscript-submit {
+  margin-top: var(--space-2);
+}
+
+/* ── SVG-колесо ─────────────────────────────────────────── */
+
+.wheel-dial {
+  position: relative;
+  width: min(100%, 380px);
+  padding-top: var(--space-5);
+}
+
+.wheel-dial__canvas {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1;
+}
+
+.wheel-pointer {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  z-index: 4;
+  width: 40px;
+  height: 50px;
+  transform: translateX(-50%) rotate(0deg);
+  transform-origin: 50% 24%;
+  will-change: transform;
+}
+
+.wheel-pointer__body {
+  fill: var(--lv-accent);
+  stroke: var(--lv-onyx);
+  stroke-width: 2;
+}
+
+.wheel-pointer__pin {
+  fill: var(--lv-onyx);
+}
+
+.wheel-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.wheel-svg__bezel {
+  fill: var(--lv-onyx);
+  stroke: var(--lv-accent);
+  stroke-width: 1.5;
+}
+
+.wheel-svg__tick {
+  stroke: var(--lv-line-inverse);
+  stroke-width: 1;
+}
+
+.wheel-svg__tick--major {
+  stroke: var(--lv-accent);
+  stroke-width: 1.5;
+}
+
+.wheel-rotor {
+  transform-box: view-box;
+  transform-origin: 250px 250px;
+  will-change: transform;
+}
+
+.wheel-svg__pin {
+  fill: var(--lv-accent);
+  stroke: var(--lv-onyx);
+  stroke-width: 1.5;
+}
+
+/* В SVG атрибут hidden не всегда скрывает <g> без явного display: none */
+.wheel-sector-set[hidden] {
+  display: none;
+}
+
+.wheel-sector__wedge {
+  stroke: var(--lv-line-inverse);
+  stroke-width: 1;
+  transition:
+    fill var(--dur-ui) var(--ease-silk),
+    opacity var(--dur-ui) var(--ease-silk);
+}
+
+.wheel-sector[data-tone='onyx'] .wheel-sector__wedge {
+  fill: var(--lv-onyx);
+}
+
+.wheel-sector[data-tone='graphite'] .wheel-sector__wedge {
+  fill: var(--lv-graphite);
+}
+
+.wheel-sector__label {
+  font-family: var(--font-text);
+  font-size: 14px;
+  font-weight: 400;
+  letter-spacing: 0.05em;
+  fill: var(--lv-on-inverse);
+  user-select: none;
+  transition: fill var(--dur-ui) var(--ease-silk);
+}
+
+/* Только выпавший сектор под стрелкой подсвечивается шампанью после остановки */
+.wheel-page[data-state='result'] .wheel-sector:not([data-winner]) .wheel-sector__wedge {
+  opacity: 0.45;
+}
+
+.wheel-sector[data-winner] .wheel-sector__wedge {
+  fill: var(--lv-accent);
+  stroke: var(--lv-on-inverse);
+  stroke-width: 2;
+  animation: wheel-winner-flash 650ms var(--ease-silk) 2;
+}
+
+.wheel-sector[data-winner] .wheel-sector__label {
+  fill: var(--lv-onyx);
+  font-weight: 500;
+}
+
+@keyframes wheel-winner-flash {
+  0%,
+  100% {
+    filter: brightness(1);
+  }
+
+  50% {
+    filter: brightness(1.18);
+  }
+}
+
+.wheel-svg__inner-ring {
+  fill: none;
+  stroke: var(--lv-accent);
+  stroke-width: 1.25;
+}
+
+.wheel-svg__accent-ring {
+  fill: none;
+  stroke: var(--lv-line-inverse);
+  stroke-width: 1;
+}
+
+.wheel-hub__bg {
+  fill: var(--lv-onyx);
+  stroke: var(--lv-accent);
+  stroke-width: 1.5;
+}
+
+.wheel-hub__ring {
+  fill: none;
+  stroke: var(--lv-line-inverse);
+  stroke-width: 1;
+}
+
+/* ── Интерактивная анимированная кнопка в центре колеса ─── */
+
+.wheel-hub__btn {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 21%;
+  height: 21%;
+  padding: 0;
+  border: 1.5px solid var(--lv-accent);
+  border-radius: var(--radius-full);
+  background: var(--lv-onyx);
+  color: var(--lv-on-inverse);
+  transform: translate(-50%, -50%);
+  cursor: pointer;
+  transition:
+    transform var(--dur-hover) var(--ease-silk),
+    background-color var(--dur-hover) var(--ease-silk),
+    border-color var(--dur-hover) var(--ease-silk);
+}
+
+.wheel-hub__btn::before {
+  content: '';
+  position: absolute;
+  inset: 4px;
+  border: var(--line) solid var(--lv-line-inverse);
+  border-radius: var(--radius-full);
+  pointer-events: none;
+  transition: border-color var(--dur-hover) var(--ease-silk);
+}
+
+.wheel-hub__pulse {
+  position: absolute;
+  inset: -4px;
+  border: 1.5px solid var(--lv-accent);
+  border-radius: var(--radius-full);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.wheel-hub__content {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+}
+
+.wheel-hub__logo {
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
+}
+
+.wheel-hub__cta {
+  font-family: var(--font-text);
+  font-size: 8px;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--lv-accent);
+}
+
+.wheel-page[data-state='idle'] .wheel-hub__btn:not(:disabled) {
+  animation: wheel-hub-breathe 2.6s var(--ease-silk) infinite;
+}
+
+.wheel-page[data-state='idle'] .wheel-hub__btn:not(:disabled) .wheel-hub__pulse {
+  animation: wheel-hub-pulse 2.6s var(--ease-silk) infinite;
+}
+
+.wheel-hub__btn:hover:not(:disabled) {
+  animation-play-state: paused;
+  background: var(--lv-graphite);
+  transform: translate(-50%, -50%) scale(1.07);
+}
+
+.wheel-hub__btn:hover:not(:disabled)::before {
+  border-color: var(--lv-accent);
+}
+
+.wheel-hub__btn:active:not(:disabled) {
+  transform: translate(-50%, -50%) scale(0.96);
+}
+
+.wheel-hub__btn:focus-visible {
+  outline: 2px solid var(--lv-on-inverse);
+  outline-offset: 5px;
+}
+
+.wheel-hub__btn:disabled {
+  cursor: default;
+  animation: none;
+}
+
+.wheel-hub__btn:disabled .wheel-hub__cta {
+  display: none;
+}
+
+.wheel-hub__btn:disabled .wheel-hub__logo {
+  width: 30px;
+  height: 30px;
+}
+
+@keyframes wheel-hub-breathe {
+  0%,
+  100% {
+    transform: translate(-50%, -50%) scale(1);
+  }
+
+  50% {
+    transform: translate(-50%, -50%) scale(1.05);
+  }
+}
+
+@keyframes wheel-hub-pulse {
+  0% {
+    transform: scale(0.98);
+    opacity: 0.78;
+  }
+
+  75%,
+  100% {
+    transform: scale(1.42);
+    opacity: 0;
+  }
+}
+
+/* ── Правая панель: шаги и карточка выигрыша ────────────── */
+
+.wheel-panel {
+  padding: var(--space-7) var(--space-5);
+  background: var(--lv-bg);
+}
+
+.wheel-panel__inner {
+  max-width: 460px;
+  margin: 0 auto;
+}
+
+.wheel-panel__eyebrow {
+  display: none;
+}
+
+.wheel-title {
+  font-family: var(--font-display);
+  font-weight: 300;
+  font-size: clamp(36px, 6vw, 52px);
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  color: var(--lv-text);
+}
+
+.wheel-title em {
+  font-style: italic;
+}
+
+.wheel-lead {
+  margin-top: var(--space-4);
+  font-size: 16px;
+  color: var(--lv-text-2);
+}
+
+.wheel-guide {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  margin-top: var(--space-6);
+}
+
+.wheel-guide[hidden],
+.wheel-result[hidden] {
+  display: none;
+}
+
+.wheel-steps {
+  border-top: var(--line) solid var(--lv-line);
+}
+
+.wheel-steps__item {
+  display: grid;
+  grid-template-columns: 32px 1fr;
+  gap: var(--space-3);
+  padding: var(--space-3) 0;
+  border-bottom: var(--line) solid var(--lv-line);
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--lv-text-2);
+}
+
+.wheel-steps__num {
+  font-size: 11px;
+  letter-spacing: 0.2em;
+  color: var(--lv-text-3);
+  padding-top: 3px;
+  font-variant-numeric: tabular-nums;
+}
+
+.wheel-hp {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+.wheel-submit {
+  width: 100%;
+}
+
+.wheel-submit [data-label-spinning] {
+  display: none;
+}
+
+.wheel-page[data-state='spinning'] .wheel-submit [data-label-idle] {
+  display: none;
+}
+
+.wheel-page[data-state='spinning'] .wheel-submit [data-label-spinning] {
+  display: inline;
+}
+
+.wheel-note {
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--lv-text-3);
+}
+
+/* ── Карточка выигрыша ──────────────────────────────────── */
+
+.wheel-result {
+  margin-top: var(--space-6);
+  padding: var(--space-6);
+  border: var(--line) solid var(--lv-accent);
+  background: var(--lv-inverse);
+  color: var(--lv-on-inverse);
+}
+
+.wheel-result__badge {
+  font-size: 11px;
+  font-weight: 400;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+}
+
+.wheel-result__category {
+  margin-top: var(--space-2);
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--lv-on-inverse-2);
+}
+
+.wheel-result__title {
+  margin-top: var(--space-3);
+  font-family: var(--font-display);
+  font-weight: 300;
+  font-size: clamp(28px, 4.5vw, 38px);
+  line-height: 1.1;
+  color: var(--lv-on-inverse);
+}
+
+.wheel-result__desc {
+  margin-top: var(--space-3);
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--lv-on-inverse-2);
+}
+
+.wheel-code {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  margin-top: var(--space-5);
+  padding: var(--space-4);
+  border: var(--line) solid var(--lv-line-inverse);
+  background: var(--lv-graphite);
+}
+
+.wheel-code__meta {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.wheel-code__label {
+  font-size: 11px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--lv-on-inverse-2);
+}
+
+.wheel-code__value {
+  font-family: var(--font-text);
+  font-size: 24px;
+  font-weight: 400;
+  letter-spacing: 0.16em;
+  color: var(--lv-accent);
+  font-variant-numeric: tabular-nums;
+}
+
+.wheel-result__meta {
+  margin-top: var(--space-4);
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--lv-on-inverse-2);
+}
+
+.wheel-result__meta strong {
+  font-weight: 400;
+  color: var(--lv-on-inverse);
+}
+
+.wheel-result__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4);
+  margin-top: var(--space-6);
+}
+
+.wheel-result__book {
+  flex: 1 1 220px;
+}
+
+.wheel-result__tg {
+  font-size: 12px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--lv-accent);
+  text-decoration: underline;
+  text-underline-offset: 6px;
+}
+
+.wheel-result__tg:hover {
+  color: var(--lv-on-inverse);
+}
+
+.wheel-result__switch {
+  margin-top: var(--space-5);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font-size: 12px;
+  letter-spacing: 0.1em;
+  color: var(--lv-on-inverse-2);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+
+.wheel-result__switch:hover {
+  color: var(--lv-on-inverse);
+}
+
+/* ── Список призов и правила ────────────────────────────── */
+
+.wheel-details {
+  padding-top: var(--space-8);
+  padding-bottom: var(--space-9);
+}
+
+.wheel-details__grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-8);
+}
+
+.wheel-details__heading {
+  margin-top: var(--space-3);
+  margin-bottom: var(--space-5);
+}
+
+.wheel-prize-group + .wheel-prize-group {
+  margin-top: var(--space-6);
+}
+
+.wheel-prize-group__title {
+  margin-bottom: var(--space-3);
+  font-size: 11px;
+  font-weight: 400;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--lv-text-3);
+}
+
+.wheel-prize-list {
+  border-top: var(--line) solid var(--lv-line);
+}
+
+.wheel-prize-list__item {
+  padding: var(--space-4) 0;
+  border-bottom: var(--line) solid var(--lv-line);
+}
+
+.wheel-prize-list__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.wheel-prize-list__title {
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 400;
+  line-height: 1.25;
+  color: var(--lv-text);
+}
+
+.wheel-prize-list__tag {
+  padding: var(--space-1) var(--space-2);
+  background: var(--lv-onyx);
+  color: var(--lv-accent);
+  font-size: 10px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+}
+
+.wheel-prize-list__desc {
+  margin-top: var(--space-1);
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--lv-text-2);
+}
+
+.wheel-rules {
+  border-top: var(--line) solid var(--lv-line);
+}
+
+.wheel-rules__item {
+  display: grid;
+  grid-template-columns: 36px 1fr;
+  gap: var(--space-3);
+  padding: var(--space-4) 0;
+  border-bottom: var(--line) solid var(--lv-line);
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--lv-text-2);
+}
+
+.wheel-rules__num {
+  font-size: 11px;
+  letter-spacing: 0.2em;
+  color: var(--lv-text-3);
+  padding-top: 4px;
+  font-variant-numeric: tabular-nums;
+}
+
+.wheel-details__contact {
+  margin-top: var(--space-5);
+  font-size: 14px;
+  color: var(--lv-text-3);
+}
+
+/* ── Десктоп (≥960px) ───────────────────────────────────── */
+
+@media (min-width: 960px) {
+  .wheel-hero {
+    grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+    min-height: calc(100vh - 76px);
+  }
+
+  .wheel-stage {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: var(--space-7) var(--space-6);
+  }
+
+  .wheel-stage .wheel-eyebrow {
+    display: none;
+  }
+
+  .wheel-panel {
+    display: flex;
+    align-items: center;
+    padding: var(--space-8) var(--space-7);
+  }
+
+  .wheel-panel__eyebrow {
+    display: block;
+    margin-bottom: var(--space-3);
+  }
+
+  .wheel-details__grid {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+    gap: var(--space-9);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wheel-sector[data-winner] .wheel-sector__wedge,
+  .wheel-page[data-state='idle'] .wheel-hub__btn:not(:disabled),
+  .wheel-page[data-state='idle'] .wheel-hub__btn:not(:disabled) .wheel-hub__pulse {
+    animation: none;
+  }
+}
