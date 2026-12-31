@@ -1,8 +1,9 @@
 // Хранилище розыгрышей Колеса фортуны (1 номер телефона = 1 игра в рамках campaignId).
 // Интерфейс WheelStore изолирован от файловой системы — позже легко переключить на PostgreSQL или CRM.
-import { existsSync, readFileSync } from 'node:fs'
+import { accessSync, constants, existsSync, mkdirSync, readFileSync } from 'node:fs'
 import { mkdir, rename, writeFile } from 'node:fs/promises'
-import { dirname, resolve } from 'node:path'
+import { homedir, tmpdir } from 'node:os'
+import { dirname, join, resolve } from 'node:path'
 import type { WheelCategoryId } from '../../src/shared/wheel.ts'
 
 export interface WheelSpinRecord {
@@ -95,14 +96,14 @@ function createStoreCore(initial: WheelSpinRecord[], persist?: (records: WheelSp
       const k = keyOf(record.campaignId, record.phoneNormalized)
       try {
         if (byKey.has(k)) return
-        indexRecord(record)
         if (persist) {
-          const snapshot = [...all]
+          const snapshot = [...all, record]
           const next = writeQueue.then(() => persist(snapshot))
           // Очередь не должна залипать в rejected после единичной ошибки диска
           writeQueue = next.catch(() => {})
           await next
         }
+        indexRecord(record)
       } finally {
         inFlight.delete(k)
       }
@@ -111,6 +112,36 @@ function createStoreCore(initial: WheelSpinRecord[], persist?: (records: WheelSp
       return campaignId ? all.filter((r) => r.campaignId === campaignId) : [...all]
     },
   }
+}
+
+/** Проверяет, можно ли создать каталог и писать в него. */
+function isWritableDir(dir: string): boolean {
+  try {
+    mkdirSync(dir, { recursive: true })
+    accessSync(dir, constants.W_OK)
+    return true
+  } catch {
+    return false
+  }
+}
+
+/**
+ * Подбирает доступный для записи путь к файлу хранилища:
+ * 1) если задан `WHEEL_DATA_FILE` — использует его;
+ * 2) иначе пробует `data/wheel-spins.json` в рабочем каталоге;
+ * 3) если рабочий каталог только для чтения (например `/app` на Timeweb) — переходит в `$HOME/.lucovica/` или `/tmp`.
+ */
+export function resolveWritableWheelStorePath(preferred?: string): string {
+  if (preferred?.trim()) return resolve(preferred.trim())
+  const candidates = [
+    resolve('data/wheel-spins.json'),
+    join(homedir(), '.lucovica', 'wheel-spins.json'),
+    join(tmpdir(), 'lucovica-wheel-spins.json'),
+  ]
+  for (const file of candidates) {
+    if (isWritableDir(dirname(file))) return file
+  }
+  return candidates[candidates.length - 1]!
 }
 
 /** Хранилище в памяти (для unit- и API-тестов). */

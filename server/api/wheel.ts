@@ -23,7 +23,7 @@ import { formatWheelSpin } from '../lib/notify/format-wheel.ts'
 import { delivered, notify as defaultNotify, type Notify } from '../lib/notify/index.ts'
 import { createRateLimiter, type RateLimiter } from '../lib/rate-limit.ts'
 import { withTimeout } from '../lib/timeout.ts'
-import { createFileWheelStore, type WheelSpinRecord, type WheelStore } from '../lib/wheel-store.ts'
+import { createFileWheelStore, resolveWritableWheelStorePath, type WheelSpinRecord, type WheelStore } from '../lib/wheel-store.ts'
 
 export const WHEEL_ERRORS = {
   disabled: 'Розыгрыш сейчас приостановлен. Следите за новостями студии!',
@@ -201,12 +201,18 @@ ${body}
 }
 
 export function defaultWheelStorePath(env: NodeJS.ProcessEnv = process.env): string {
-  return env.WHEEL_DATA_FILE?.trim() || 'data/wheel-spins.json'
+  return resolveWritableWheelStorePath(env.WHEEL_DATA_FILE)
 }
 
 export function wheelRouter(deps: WheelRouterDeps = {}): Router {
   const config = deps.config ?? wheelConfig
-  const store = deps.store ?? createFileWheelStore(defaultWheelStorePath())
+  const store =
+    deps.store ??
+    (() => {
+      const path = defaultWheelStorePath()
+      console.log(`[wheel] хранилище: ${path}`)
+      return createFileWheelStore(path)
+    })()
   const notify = deps.notify ?? defaultNotify
   const limiter = deps.rateLimiter ?? createRateLimiter({ limit: 12, windowMs: 60_000 })
   const randomInt = deps.randomInt ?? cryptoRandomInt
